@@ -1,0 +1,34 @@
+// ignore_for_file: deprecated_member_use
+
+import 'package:flutter/material.dart';
+
+/// Centralized color palette for MINI STORE.
+///
+/// Contains unique primary, semantic, and neutral color tokens.
+/// Reusable UI and screen tokens are linked to single-source-of-truth
+/// base palette colors to prevent duplicated color values.
+class AppColors {
+  AppColors._();
+
+  static const Color white = Color(0xFFFFFFFF);
+  static const Color black = Color(0xFF000000);
+
+  // ── Transparent Colors ───────────────────────────────────────
+  static const Color transparent = Colors.transparent;
+
+  // ── Toast & Alert Messages ────────────────────────────
+  static const Color toastSuccessBg = Color(0xFFF0FDF4);
+  static const Color toastSuccessIcon = Color(0xFF22C55E);
+  static const Color toastInfoBg = Color(0xFFEFF4FF);
+  static const Color toastInfoBorder = Color(0xFFBFDBFE);
+  static const Color toastInfoIcon = Color(0xFF3B82F6);
+  static const Color toastWarningBg = Color(0xFFFFFBEB);
+  static const Color toastWarningBorder = Color(0xFFFDE68A);
+  static const Color toastWarningIcon = Color(0xFFF59E0B);
+  static const Color toastErrorBg = Color(0xFFFEF2F2);
+  static const Color toastErrorBorder = Color(0xFFFECACA);
+  static const Color toastErrorIcon = Color(0xFFEF4444);
+  static const Color toastSuccessBorder = Color(0xFF86EFAC);
+  static const Color textMuted = Color(0xFF64748B);
+  static const Color textDark = Color(0xFF0F172A);
+}
