@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mini_store_application/core/constants/app_colors.dart';
 import 'package:mini_store_application/core/constants/app_icons.dart';
 import 'package:mini_store_application/core/constants/app_strings.dart';
+import 'package:mini_store_application/core/widgets/common_app_bar.dart';
 import 'package:mini_store_application/screens/main/main_controller.dart';
 
 import 'view_card_controller.dart';
@@ -18,23 +19,7 @@ class ViewCardScreen extends GetView<ViewCardController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          AppStrings.navViewCard,
-          style: GoogleFonts.lato(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textDark,
-          ),
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: AppColors.borderLight),
-        ),
-      ),
+      appBar: const CommonAppBar(title: AppStrings.navViewCard),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

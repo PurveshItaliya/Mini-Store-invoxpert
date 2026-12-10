@@ -6,6 +6,7 @@ import 'package:google_fonts/google_fonts.dart';
 import 'package:mini_store_application/core/constants/app_colors.dart';
 import 'package:mini_store_application/core/constants/app_icons.dart';
 import 'package:mini_store_application/core/constants/app_strings.dart';
+import 'package:mini_store_application/core/widgets/common_app_bar.dart';
 
 import 'my_profile_controller.dart';
 
@@ -17,23 +18,7 @@ class MyProfileScreen extends GetView<MyProfileController> {
   Widget build(BuildContext context) {
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
-      appBar: AppBar(
-        backgroundColor: AppColors.white,
-        elevation: 0,
-        scrolledUnderElevation: 0,
-        title: Text(
-          AppStrings.navMyProfile,
-          style: GoogleFonts.lato(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: AppColors.textDark,
-          ),
-        ),
-        bottom: const PreferredSize(
-          preferredSize: Size.fromHeight(1),
-          child: Divider(height: 1, thickness: 1, color: AppColors.borderLight),
-        ),
-      ),
+      appBar: const CommonAppBar(title: AppStrings.navMyProfile),
       body: Center(
         child: Padding(
           padding: const EdgeInsets.all(24),

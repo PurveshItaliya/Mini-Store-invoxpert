@@ -2,10 +2,12 @@
 
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
 import 'package:google_fonts/google_fonts.dart';
 import 'package:mini_store_application/core/constants/app_colors.dart';
 import 'package:mini_store_application/core/constants/app_icons.dart';
 import 'package:mini_store_application/core/constants/app_strings.dart';
+import 'package:mini_store_application/core/theme/theme_controller.dart';
 
 /// Immutable metadata describing a single bottom navigation tab.
 class BottomBarItemData {
@@ -54,57 +56,70 @@ class CustomBottomBar extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return SafeArea(
-      top: false,
-      child: Padding(
-        padding: const EdgeInsets.fromLTRB(5, 0, 5, 5),
-        child: Center(
-          heightFactor: 1,
-          child: ConstrainedBox(
-            constraints: const BoxConstraints(maxWidth: 460),
-            child: Container(
-              padding: const EdgeInsets.all(6),
-              decoration: BoxDecoration(
-                color: AppColors.white,
-                borderRadius: BorderRadius.circular(28),
-                border: Border.all(
-                  color: AppColors.borderLight,
-                  width: 1,
-                ),
-                boxShadow: [
-                  BoxShadow(
-                    color: AppColors.textDark.withValues(alpha: 0.08),
-                    blurRadius: 18,
-                    offset: const Offset(0, 6),
-                  ),
-                ],
-              ),
-              child: Row(
-                children: List.generate(items.length, (index) {
-                  final item = items[index];
-                  final isSelected = index == currentIndex;
-                  final badgeCount = index == 1 ? cardItemCount : 0;
+    final themeController = ThemeController.to;
 
-                  return Expanded(
-                    child: _FloatingPillTabItem(
-                      item: item,
-                      isSelected: isSelected,
-                      badgeCount: badgeCount,
-                      onTap: () {
-                        if (!isSelected) {
-                          HapticFeedback.selectionClick();
-                        }
-                        onTap(index);
-                      },
+    return Obx(() {
+      final barColor = themeController.themeColor.value;
+      final fgColor = themeController.foregroundColor;
+      final isDefaultWhite = barColor == AppColors.white;
+
+      return SafeArea(
+        top: false,
+        child: Padding(
+          padding: const EdgeInsets.fromLTRB(5, 0, 5, 5),
+          child: Center(
+            heightFactor: 1,
+            child: ConstrainedBox(
+              constraints: const BoxConstraints(maxWidth: 460),
+              child: Container(
+                padding: const EdgeInsets.all(6),
+                decoration: BoxDecoration(
+                  color: barColor,
+                  borderRadius: BorderRadius.circular(28),
+                  border: Border.all(
+                    color: isDefaultWhite
+                        ? AppColors.borderLight
+                        : fgColor.withValues(alpha: 0.16),
+                    width: 1,
+                  ),
+                  boxShadow: [
+                    BoxShadow(
+                      color: AppColors.textDark.withValues(alpha: 0.08),
+                      blurRadius: 18,
+                      offset: const Offset(0, 6),
                     ),
-                  );
-                }),
+                  ],
+                ),
+                child: Row(
+                  children: List.generate(items.length, (index) {
+                    final item = items[index];
+                    final isSelected = index == currentIndex;
+                    final badgeCount = index == 1 ? cardItemCount : 0;
+
+                    return Expanded(
+                      child: _FloatingPillTabItem(
+                        item: item,
+                        isSelected: isSelected,
+                        badgeCount: badgeCount,
+                        barColor: barColor,
+                        fgColor: fgColor,
+                        isDefaultWhite: isDefaultWhite,
+                        onTap: () {
+                          if (!isSelected) {
+                            HapticFeedback.selectionClick();
+                          }
+                          onTap(index);
+                        },
+                      ),
+                    );
+                  }),
+                ),
               ),
             ),
           ),
         ),
-      ),
-    );
+      );
+    });
   }
 }
 
@@ -112,18 +127,43 @@ class _FloatingPillTabItem extends StatelessWidget {
   final BottomBarItemData item;
   final bool isSelected;
   final int badgeCount;
+  final Color barColor;
+  final Color fgColor;
+  final bool isDefaultWhite;
   final VoidCallback onTap;
 
   const _FloatingPillTabItem({
     required this.item,
     required this.isSelected,
     required this.badgeCount,
+    required this.barColor,
+    required this.fgColor,
+    required this.isDefaultWhite,
     required this.onTap,
   });
 
   @override
   Widget build(BuildContext context) {
-    final contentColor = isSelected ? AppColors.primary : AppColors.textMuted;
+    final isDarkBar =
+        ThemeData.estimateBrightnessForColor(barColor) == Brightness.dark;
+    final contentColor = isDefaultWhite
+        ? (isSelected ? AppColors.primary : AppColors.textMuted)
+        : (isSelected ? fgColor : fgColor.withValues(alpha: 0.72));
+
+    final selectedBg = isDefaultWhite
+        ? AppColors.primaryLight
+        : AppColors.white.withValues(alpha: isDarkBar ? 0.2 : 0.72);
+    final selectedBorder = isDefaultWhite
+        ? AppColors.primary
+        : fgColor.withValues(alpha: 0.25);
+
+    final badgeBg = isDefaultWhite ? AppColors.primary : fgColor;
+    final badgeBorder = isDefaultWhite
+        ? (isSelected ? AppColors.primaryLight : AppColors.white)
+        : barColor;
+    final badgeTextColor = isDefaultWhite
+        ? AppColors.white
+        : (isDarkBar ? AppColors.textDark : AppColors.white);
 
     return GestureDetector(
       onTap: onTap,
@@ -132,10 +172,10 @@ class _FloatingPillTabItem extends StatelessWidget {
         padding: const EdgeInsets.symmetric(horizontal: 5, vertical: 5),
         decoration: isSelected
             ? BoxDecoration(
-                color: AppColors.primaryLight,
+                color: selectedBg,
                 borderRadius: BorderRadius.circular(20),
                 border: Border.all(
-                  color: AppColors.primary,
+                  color: selectedBorder,
                   width: 1,
                 ),
               )
@@ -170,12 +210,10 @@ class _FloatingPillTabItem extends StatelessWidget {
                         minHeight: 16,
                       ),
                       decoration: BoxDecoration(
-                        color: AppColors.primary,
+                        color: badgeBg,
                         borderRadius: BorderRadius.circular(10),
                         border: Border.all(
-                          color: isSelected
-                              ? AppColors.primaryLight
-                              : AppColors.white,
+                          color: badgeBorder,
                           width: 1.5,
                         ),
                       ),
@@ -185,7 +223,7 @@ class _FloatingPillTabItem extends StatelessWidget {
                         style: GoogleFonts.lato(
                           fontSize: 9.5,
                           fontWeight: FontWeight.w700,
-                          color: AppColors.white,
+                          color: badgeTextColor,
                           height: 1.1,
                         ),
                       ),

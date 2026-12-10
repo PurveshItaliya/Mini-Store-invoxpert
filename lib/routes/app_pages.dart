@@ -30,7 +30,7 @@ class AppPages {
           page: () => const MainScreen(),
           binding: BindingsBuilder(() {
             Get.put(MainController());
-            Get.lazyPut<HomeController>(() => HomeController());
+            Get.put(HomeController());
             Get.lazyPut<ViewCardController>(() => ViewCardController());
             Get.lazyPut<MyProfileController>(() => MyProfileController());
           }),

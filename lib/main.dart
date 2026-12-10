@@ -1,7 +1,11 @@
 // ignore_for_file: deprecated_member_use
 
+import 'package:flutter/foundation.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
+import 'package:get/get.dart';
+import 'package:mini_store_application/core/network/api_service.dart';
+import 'package:mini_store_application/core/theme/theme_controller.dart';
 import 'app.dart';
 
 Future<void> main() async {
@@ -12,6 +16,12 @@ Future<void> main() async {
     DeviceOrientation.portraitUp,
     DeviceOrientation.portraitDown,
   ]);
+
+  Get.put<ThemeController>(ThemeController(), permanent: true);
+  await Get.putAsync<ApiService>(
+    () => ApiService().init(enableLogging: kDebugMode),
+    permanent: true,
+  );
 
   runApp(const MiniStoreApp());
 }

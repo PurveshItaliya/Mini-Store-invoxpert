@@ -1,4 +1,4 @@
-package com.example.mini_store_application
+package com.mini_store_new_app
 
 import io.flutter.embedding.android.FlutterActivity
 

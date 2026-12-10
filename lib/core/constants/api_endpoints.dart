@@ -5,6 +5,9 @@ class ApiEndpoints {
   // ── Base URLs ─────────────────────────────────────────────
   static const String baseUrl = 'https://invoexpertapi.myeventz.in/';
 
+  // ── Endpoints ─────────────────────────────────────────────
+  static const String custidWiseItemList = 'api/item/CustidWiseItemList';
+
   // ── Timeouts ──────────────────────────────────────────────
   static const Duration connectTimeout = Duration(seconds: 45);
   static const Duration receiveTimeout = Duration(seconds: 90);
