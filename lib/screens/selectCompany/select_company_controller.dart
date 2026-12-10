@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:mini_store_application/core/deep_link/deep_link_service.dart';
 import 'package:mini_store_application/core/services/store_service.dart';
 import 'package:mini_store_application/routes/app_routes.dart';
 
@@ -29,12 +30,16 @@ class SelectCompanyController extends GetxController {
 
   final Rxn<CompanyModel> selectedCompany = Rxn<CompanyModel>();
 
-  /// Computes the financial year (April–March) based on the current date.
-  String get currentFinYear {
-    final now = DateTime.now();
-    final startYear = now.month >= 4 ? now.year : now.year - 1;
-    return '$startYear-${startYear + 1}';
+  @override
+  void onReady() {
+    super.onReady();
+    if (Get.isRegistered<DeepLinkService>()) {
+      DeepLinkService.to.markNavigationReadyAndConsumePending();
+    }
   }
+
+  /// Computes the financial year (April–March) based on the current date.
+  String get currentFinYear => StoreService.computeCurrentFinYear();
 
   /// Stores the chosen company and navigates to the company splash loader.
   void onCompanySelected(CompanyModel? company) {
@@ -49,4 +54,3 @@ class SelectCompanyController extends GetxController {
     Get.toNamed(AppRoutes.splash);
   }
 }
-

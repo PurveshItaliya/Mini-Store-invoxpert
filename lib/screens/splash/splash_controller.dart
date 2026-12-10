@@ -3,6 +3,7 @@ import 'dart:convert';
 import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
 import 'package:mini_store_application/core/constants/api_endpoints.dart';
+import 'package:mini_store_application/core/deep_link/deep_link_service.dart';
 import 'package:mini_store_application/core/network/api_service.dart';
 import 'package:mini_store_application/core/services/store_service.dart';
 import 'package:mini_store_application/core/theme/theme_controller.dart';
@@ -19,6 +20,7 @@ class SplashController extends GetxController {
   final ThemeController _themeController = ThemeController.to;
 
   final RxBool isLoading = true.obs;
+  int _loadGeneration = 0;
 
   String get companyName =>
       _storeService.selectedCompany.value?.companyName ?? '';
@@ -26,15 +28,28 @@ class SplashController extends GetxController {
   @override
   void onReady() {
     super.onReady();
+    if (Get.isRegistered<DeepLinkService>()) {
+      DeepLinkService.to.applyPendingSessionIfNeeded();
+    }
     _loadStoreData();
   }
 
+  /// Re-runs the `CustidWiseItemList` load when a new deep link arrives while
+  /// [SplashScreen] is already active.
+  Future<void> reloadFromDeepLink() => _loadStoreData();
+
   Future<void> _loadStoreData() async {
+    final generation = ++_loadGeneration;
     isLoading.value = true;
     final company = _storeService.selectedCompany.value;
-    final finYear = _storeService.finYear.value;
+    final finYear =
+        _storeService.finYear.value.trim().isNotEmpty
+            ? _storeService.finYear.value.trim()
+            : StoreService.computeCurrentFinYear();
 
-    if (company == null) {
+    if (company == null ||
+        company.custId.trim().isEmpty ||
+        company.companyUkeyId.trim().isEmpty) {
       isLoading.value = false;
       _themeController.resetThemeColor();
       Get.offAllNamed(AppRoutes.selectCompany);
@@ -52,6 +67,9 @@ class SplashController extends GetxController {
         enableLogging: kDebugMode,
       );
 
+      // Abort navigation if a newer deep link superseded this request.
+      if (generation != _loadGeneration) return;
+
       var loaded = false;
       if (response.isSuccess && response.data != null) {
         final rawData = response.data is String
@@ -62,6 +80,11 @@ class SplashController extends GetxController {
           final model = ItemListModel.fromJson(rawData);
           if (model.success) {
             _storeService.itemListModel.value = model;
+            _storeService.updateCompanyFromDetails(
+              model.companyDetails,
+              custIdOverride:
+                  model.custId.isNotEmpty ? model.custId : company.custId,
+            );
             _applyThemeSetting(model.miniStoreSetting);
             loaded = true;
           }
@@ -75,12 +98,17 @@ class SplashController extends GetxController {
         }
       }
     } catch (_) {
+      if (generation != _loadGeneration) return;
       _themeController.resetThemeColor();
     } finally {
-      isLoading.value = false;
+      if (generation == _loadGeneration) {
+        isLoading.value = false;
+      }
     }
 
-    Get.offAllNamed(AppRoutes.main);
+    if (generation == _loadGeneration) {
+      Get.offAllNamed(AppRoutes.main);
+    }
   }
 
   void _applyThemeSetting(List<MiniStoreSetting> settings) {

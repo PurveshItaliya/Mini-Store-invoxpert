@@ -1,0 +1,299 @@
+<!--
+  E-Cart Website Smart App Banner & Play Store Fallback
+  Target URL: https://invoxpert.myeventz.in/e-cart/...
+
+  When the MINI STORE Android app is NOT installed, links open in the mobile browser.
+  Embed this snippet inside the E-Cart web page (e.g., at the top of <body>) to show
+  a responsive "Open App" / "Google Play" banner without conflicting with site CSS.
+-->
+<style>
+  #mini-store-app-banner {
+    display: none;
+    position: sticky;
+    top: 0;
+    z-index: 9999;
+    width: 100%;
+    box-sizing: border-box;
+    padding: 10px 14px;
+    background: linear-gradient(135deg, #f8fafc 0%, #eff4ff 100%);
+    border-bottom: 1px solid #bfdbfe;
+    box-shadow: 0 4px 14px rgba(15, 23, 42, 0.08);
+    font-family: 'Lato', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    color: #0f172a;
+  }
+
+  #mini-store-app-banner * {
+    box-sizing: border-box;
+  }
+
+  #mini-store-app-banner .ms-banner-inner {
+    max-width: 960px;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+
+  #mini-store-app-banner .ms-banner-left {
+    display: flex;
+    align-items: center;
+    gap: 10px;
+    min-width: 0;
+    flex: 1;
+  }
+
+  #mini-store-app-banner .ms-close-btn {
+    appearance: none;
+    border: none;
+    background: transparent;
+    color: #64748b;
+    width: 28px;
+    height: 28px;
+    border-radius: 999px;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    flex-shrink: 0;
+    padding: 0;
+    font-size: 18px;
+    line-height: 1;
+    transition: background-color 0.15s ease, color 0.15s ease;
+  }
+
+  #mini-store-app-banner .ms-close-btn:hover {
+    background-color: #e2e8f0;
+    color: #0f172a;
+  }
+
+  #mini-store-app-banner .ms-app-icon {
+    width: 42px;
+    height: 42px;
+    border-radius: 12px;
+    background: linear-gradient(135deg, #1d61e7 0%, #2563eb 100%);
+    box-shadow: 0 3px 8px rgba(29, 97, 231, 0.25);
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    flex-shrink: 0;
+  }
+
+  #mini-store-app-banner .ms-text-wrap {
+    min-width: 0;
+  }
+
+  #mini-store-app-banner .ms-title-row {
+    display: flex;
+    align-items: center;
+    gap: 6px;
+  }
+
+  #mini-store-app-banner .ms-title {
+    font-size: 14px;
+    font-weight: 700;
+    color: #0f172a;
+    letter-spacing: 0.2px;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #mini-store-app-banner .ms-badge {
+    font-size: 10px;
+    font-weight: 700;
+    color: #1d61e7;
+    background: #dbeafe;
+    padding: 2px 6px;
+    border-radius: 999px;
+    flex-shrink: 0;
+  }
+
+  #mini-store-app-banner .ms-subtitle {
+    margin-top: 2px;
+    font-size: 12px;
+    line-height: 1.35;
+    color: #64748b;
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+
+  #mini-store-app-banner .ms-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-shrink: 0;
+  }
+
+  #mini-store-app-banner .ms-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 9px 14px;
+    border-radius: 10px;
+    font-size: 12.5px;
+    font-weight: 700;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: transform 0.12s ease, background-color 0.15s ease, box-shadow 0.15s ease;
+  }
+
+  #mini-store-app-banner .ms-btn:active {
+    transform: scale(0.98);
+  }
+
+  #mini-store-app-banner .ms-btn-primary {
+    background: #1d61e7;
+    color: #ffffff;
+    box-shadow: 0 2px 8px rgba(29, 97, 231, 0.28);
+  }
+
+  #mini-store-app-banner .ms-btn-primary:hover {
+    background: #1752c7;
+  }
+
+  #mini-store-app-banner .ms-btn-secondary {
+    background: #ffffff;
+    color: #0f172a;
+    border: 1px solid #cbd5e1;
+  }
+
+  #mini-store-app-banner .ms-btn-secondary:hover {
+    background: #f1f5f9;
+  }
+
+  @media (max-width: 540px) {
+    #mini-store-app-banner {
+      padding: 10px 12px;
+    }
+
+    #mini-store-app-banner .ms-banner-inner {
+      flex-direction: column;
+      align-items: stretch;
+      gap: 10px;
+    }
+
+    #mini-store-app-banner .ms-subtitle {
+      white-space: normal;
+    }
+
+    #mini-store-app-banner .ms-actions {
+      width: 100%;
+    }
+
+    #mini-store-app-banner .ms-btn {
+      flex: 1;
+      padding: 9px 10px;
+    }
+  }
+</style>
+
+<div id="mini-store-app-banner" role="region" aria-label="Mini Store App Banner">
+  <div class="ms-banner-inner">
+    <div class="ms-banner-left">
+      <button
+        id="mini-store-banner-close"
+        class="ms-close-btn"
+        type="button"
+        aria-label="Dismiss Mini Store app banner"
+        title="Dismiss"
+      >
+        &times;
+      </button>
+
+      <div class="ms-app-icon" aria-hidden="true">
+        <svg width="22" height="22" viewBox="0 0 24 24" fill="none">
+          <path
+            d="M4 7L5.2 3.8C5.4 3.3 5.9 3 6.5 3H17.5C18.1 3 18.6 3.3 18.8 3.8L20 7M4 7H20M4 7V9C4 10.1 4.9 11 6 11C7.1 11 8 10.1 8 9C8 10.1 8.9 11 10 11C11.1 11 12 10.1 12 9C12 10.1 12.9 11 14 11C15.1 11 16 10.1 16 9C16 10.1 16.9 11 18 11C19.1 11 20 10.1 20 9V7M5.5 11V19.5C5.5 20.3 6.2 21 7 21H17C17.8 21 18.5 20.3 18.5 19.5V11"
+            stroke="#FFFFFF"
+            stroke-width="1.9"
+            stroke-linecap="round"
+            stroke-linejoin="round"
+          />
+        </svg>
+      </div>
+
+      <div class="ms-text-wrap">
+        <div class="ms-title-row">
+          <span class="ms-title">MINI STORE</span>
+          <span class="ms-badge">APP</span>
+        </div>
+        <div class="ms-subtitle">
+          Open this store in the app or install from Google Play.
+        </div>
+      </div>
+    </div>
+
+    <div class="ms-actions">
+      <a id="mini-store-play-link" class="ms-btn ms-btn-secondary" href="#" target="_blank" rel="noopener">
+        Get on Play Store
+      </a>
+      <a id="mini-store-open-intent" class="ms-btn ms-btn-primary" href="#">
+        Open in App
+      </a>
+    </div>
+  </div>
+</div>
+
+<script>
+  (function () {
+    var dismissKey = 'mini_store_banner_dismissed';
+    try {
+      if (window.sessionStorage && window.sessionStorage.getItem(dismissKey) === '1') {
+        return;
+      }
+    } catch (_) {}
+
+    var ua = navigator.userAgent || '';
+    var isAndroid = /Android/i.test(ua);
+    var isLocalPreview =
+      window.location.protocol === 'file:' ||
+      window.location.search.indexOf('preview=1') !== -1;
+
+    if (!isAndroid && !isLocalPreview) return;
+
+    var banner = document.getElementById('mini-store-app-banner');
+    var openCta = document.getElementById('mini-store-open-intent');
+    var playCta = document.getElementById('mini-store-play-link');
+    var closeBtn = document.getElementById('mini-store-banner-close');
+    if (!banner || !openCta || !playCta) return;
+
+    var packageName = 'com.mini_store_new_app';
+    var playStoreUrl = 'https://play.google.com/store/apps/details?id=' + packageName;
+    var host = window.location.host || 'invoxpert.myeventz.in';
+    var currentPath =
+      window.location.protocol === 'file:'
+        ? '/e-cart/T7U457/Hw2-gkcEZf45-r81-1769671542176'
+        : (window.location.pathname || '/e-cart') + (window.location.search || '');
+    var fallbackUrl = encodeURIComponent(playStoreUrl);
+
+    playCta.href = playStoreUrl;
+
+    // Android Chrome intent URL: opens the installed app at the current E-Cart path,
+    // or falls back to Google Play Store if not installed.
+    openCta.href =
+      'intent://' +
+      host +
+      currentPath +
+      '#Intent;scheme=https;package=' +
+      packageName +
+      ';S.browser_fallback_url=' +
+      fallbackUrl +
+      ';end';
+
+    if (closeBtn) {
+      closeBtn.addEventListener('click', function () {
+        banner.style.display = 'none';
+        try {
+          if (window.sessionStorage) {
+            window.sessionStorage.setItem(dismissKey, '1');
+          }
+        } catch (_) {}
+      });
+    }
+
+    banner.style.display = 'block';
+  })();
+</script>

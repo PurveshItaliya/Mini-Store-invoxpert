@@ -14,6 +14,19 @@ class HomeController extends GetxController {
   ItemListModel? get itemListModel => _storeService.itemListModel.value;
   CompanyModel? get selectedCompany => _storeService.selectedCompany.value;
   String get finYear => _storeService.finYear.value;
+  String? get deepLinkedProductId => _storeService.deepLinkedProductId.value;
+
+  /// Product matched from [deepLinkedProductId], if present in [itemListModel].
+  ItemDetail? get deepLinkedProduct {
+    final targetId = deepLinkedProductId?.trim().toLowerCase();
+    if (targetId == null || targetId.isEmpty) return null;
+    return itemListModel?.itemDetails.firstWhereOrNull(
+      (item) =>
+          item.itemUkeyId.trim().toLowerCase() == targetId ||
+          item.sku.trim().toLowerCase() == targetId ||
+          item.barcodeNo.trim().toLowerCase() == targetId,
+    );
+  }
 
   /// Uppercase company name from the `CustidWiseItemList` API response,
   /// falling back to the selected company or [AppStrings.appName].

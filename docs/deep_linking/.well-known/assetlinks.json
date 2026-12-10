@@ -1,0 +1,14 @@
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.mini_store_new_app",
+      "sha256_cert_fingerprints": [
+        "41:C1:E7:11:8F:39:6D:47:4E:CD:53:15:0D:27:86:28:01:0E:14:9C:2A:A0:C8:63:E6:31:E5:51:E0:B4:1A:C4"
+      ]
+    }
+  }
+]

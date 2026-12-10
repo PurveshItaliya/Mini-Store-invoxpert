@@ -1,4 +1,5 @@
 import 'package:get/get.dart';
+import 'package:mini_store_application/core/deep_link/deep_link_service.dart';
 
 /// Manages the active tab index and shared navigation state for [MainScreen].
 class MainController extends GetxController {
@@ -9,6 +10,14 @@ class MainController extends GetxController {
 
   /// Reactive badge count displayed on the View Card tab when > 0.
   final RxInt cardItemCount = 0.obs;
+
+  @override
+  void onReady() {
+    super.onReady();
+    if (Get.isRegistered<DeepLinkService>()) {
+      DeepLinkService.to.markNavigationReadyAndConsumePending();
+    }
+  }
 
   /// Switches the active tab if [index] is valid and differs from current.
   void changeTab(int index) {
