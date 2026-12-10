@@ -16,7 +16,7 @@ class SplashController extends GetxController {
 
   void _startTimer() {
     _timer = Timer(const Duration(milliseconds: 2500), () {
-      // Get.offAllNamed(AppRoutes.main);
+      Get.offAllNamed(AppRoutes.main);
     });
   }
 

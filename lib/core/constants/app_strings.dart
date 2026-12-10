@@ -14,4 +14,9 @@ class AppStrings {
   static const String congratulations = 'Congratulations!';
   static const String didYouKnow = 'Did you know?';
 
+  // ── Bottom Navigation Tabs ───────────────────────────────
+  static const String navHome = 'Home';
+  static const String navMyOrder = 'My Order';
+  static const String navViewCard = 'View Card';
+  static const String navMyProfile = 'My Profile';
 }

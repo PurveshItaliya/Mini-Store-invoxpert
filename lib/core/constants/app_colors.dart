@@ -31,4 +31,12 @@ class AppColors {
   static const Color toastSuccessBorder = Color(0xFF86EFAC);
   static const Color textMuted = Color(0xFF64748B);
   static const Color textDark = Color(0xFF0F172A);
+
+  // ── Brand & Surface Colors ───────────────────────────────
+  static const Color primary = Color(0xFF1D61E7);
+  static const Color primaryLight = Color(0xFFEFF4FF);
+  static const Color scaffoldBg = Color(0xFFF8FAFC);
+  static const Color surfaceLight = Color(0xFFF1F5F9);
+  static const Color borderLight = Color(0xFFE2E8F0);
+  static const Color navInactiveDark = Color(0xFF94A3B8);
 }

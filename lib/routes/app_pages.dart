@@ -1,5 +1,13 @@
 import 'package:get/get.dart';
 import 'package:mini_store_application/core/navigation/app_page_transition.dart';
+import 'package:mini_store_application/screens/home/home_controller.dart';
+import 'package:mini_store_application/screens/main/main_controller.dart';
+import 'package:mini_store_application/screens/main/main_screen.dart';
+import 'package:mini_store_application/screens/my_profile/my_profile_controller.dart';
+import 'package:mini_store_application/screens/splash/splash_controller.dart';
+import 'package:mini_store_application/screens/splash/splash_screen.dart';
+import 'package:mini_store_application/screens/view_card/view_card_controller.dart';
+
 import 'app_routes.dart';
 
 /// Maps route names to screen widgets and their bindings.
@@ -10,6 +18,23 @@ class AppPages {
 
   static final routes =
       <GetPage>[
+        GetPage(
+          name: AppRoutes.splash,
+          page: () => const SplashScreen(),
+          binding: BindingsBuilder(() {
+            Get.put(SplashController());
+          }),
+        ),
+        GetPage(
+          name: AppRoutes.main,
+          page: () => const MainScreen(),
+          binding: BindingsBuilder(() {
+            Get.put(MainController());
+            Get.lazyPut<HomeController>(() => HomeController());
+            Get.lazyPut<ViewCardController>(() => ViewCardController());
+            Get.lazyPut<MyProfileController>(() => MyProfileController());
+          }),
+        ),
       ].map((page) {
         if (page.name != AppRoutes.splash &&
             page.name != AppRoutes.main &&
