@@ -2,48 +2,133 @@
 
 import 'package:flutter/material.dart';
 import 'package:get/get.dart';
+import 'package:google_fonts/google_fonts.dart';
 import 'package:mini_store_application/core/constants/app_colors.dart';
-import 'package:mini_store_application/core/constants/app_images.dart';
+import 'package:mini_store_application/core/constants/app_strings.dart';
 import 'splash_controller.dart';
 
-/// Splash screen shown on app launch.
-/// Displays the official splash logo centered and responsively styled.
+/// Splash screen shown after company selection while storefront data loads.
 class SplashScreen extends GetView<SplashController> {
   const SplashScreen({super.key});
 
   @override
   Widget build(BuildContext context) {
-    final size = MediaQuery.sizeOf(context);
-    final isTablet = size.width > 600;
-
-    // Responsive splash logo width clamped for mobile & tablet (Android & iOS)
-    final splashWidth = isTablet
-        ? (size.width * 0.45).clamp(260.0, 360.0)
-        : (size.width * 0.65).clamp(180.0, 260.0);
+    final screenWidth = MediaQuery.sizeOf(context).width;
+    final responsiveFontSize = (screenWidth * 0.068).clamp(20.0, 32.0);
+    final displayName = controller.companyName.trim().isNotEmpty
+        ? controller.companyName.trim().toUpperCase()
+        : AppStrings.appName.toUpperCase();
 
     return Scaffold(
       backgroundColor: AppColors.white,
       body: SafeArea(
         child: Center(
-          child: TweenAnimationBuilder<double>(
-            tween: Tween(begin: 0.0, end: 1.0),
-            duration: const Duration(milliseconds: 700),
-            curve: Curves.easeOutCubic,
-            builder: (context, value, child) {
-              return Opacity(
-                opacity: value,
-                child: Transform.scale(
-                  scale: 0.94 + (0.06 * value),
-                  child: child,
+          child: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 24),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                FittedBox(
+                  fit: BoxFit.scaleDown,
+                  child: Text(
+                    displayName,
+                    maxLines: 1,
+                    softWrap: false,
+                    textAlign: TextAlign.center,
+                    style: GoogleFonts.playfairDisplay(
+                      fontSize: responsiveFontSize,
+                      fontWeight: FontWeight.bold,
+                      letterSpacing: 1.2,
+                      color: AppColors.textDark,
+                    ),
+                  ),
                 ),
-              );
-            },
-            child: Hero(
-              tag: 'app_splash_logo',
-              child: Image.asset(
-                AppImages.appLogo,
-                width: splashWidth,
-                fit: BoxFit.contain,
+                const SizedBox(height: 24),
+                const _ShimmerProgressIndicator(),
+              ],
+            ),
+          ),
+        ),
+      ),
+    );
+  }
+}
+
+/// Smooth, seamless shimmer-animated progress bar shown while the background API loads.
+class _ShimmerProgressIndicator extends StatefulWidget {
+  const _ShimmerProgressIndicator();
+
+  @override
+  State<_ShimmerProgressIndicator> createState() =>
+      _ShimmerProgressIndicatorState();
+}
+
+class _ShimmerProgressIndicatorState extends State<_ShimmerProgressIndicator>
+    with SingleTickerProviderStateMixin {
+  static const double _trackWidth = 180;
+  static const double _trackHeight = 5;
+  static const double _shimmerWidth = 96;
+
+  late final AnimationController _controller;
+  late final Animation<double> _slideAnimation;
+
+  @override
+  void initState() {
+    super.initState();
+    _controller = AnimationController(
+      vsync: this,
+      duration: const Duration(milliseconds: 1400),
+    )..repeat();
+
+    _slideAnimation = Tween<double>(
+      begin: -_shimmerWidth,
+      end: _trackWidth,
+    ).animate(
+      CurvedAnimation(parent: _controller, curve: Curves.easeInOutSine),
+    );
+  }
+
+  @override
+  void dispose() {
+    _controller.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    final transparentPrimary = AppColors.primary.withValues(alpha: 0.0);
+
+    return ClipRRect(
+      borderRadius: BorderRadius.circular(999),
+      child: Container(
+        width: _trackWidth,
+        height: _trackHeight,
+        color: AppColors.borderLight,
+        child: AnimatedBuilder(
+          animation: _slideAnimation,
+          builder: (context, child) {
+            return Transform.translate(
+              offset: Offset(_slideAnimation.value, 0),
+              child: child,
+            );
+          },
+          child: Align(
+            alignment: Alignment.centerLeft,
+            child: Container(
+              width: _shimmerWidth,
+              height: _trackHeight,
+              decoration: BoxDecoration(
+                borderRadius: BorderRadius.circular(999),
+                gradient: LinearGradient(
+                  colors: [
+                    transparentPrimary,
+                    AppColors.primary.withValues(alpha: 0.45),
+                    AppColors.primary,
+                    AppColors.primary.withValues(alpha: 0.45),
+                    transparentPrimary,
+                  ],
+                  stops: const [0.0, 0.25, 0.5, 0.75, 1.0],
+                ),
               ),
             ),
           ),

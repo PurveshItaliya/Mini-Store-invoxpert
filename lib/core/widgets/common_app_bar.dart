@@ -10,11 +10,13 @@ import 'package:mini_store_application/core/theme/theme_controller.dart';
 /// and adjusts title/icon contrast automatically.
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
+  final TextStyle? titleStyle;
   final List<Widget>? actions;
 
   const CommonAppBar({
     super.key,
     required this.title,
+    this.titleStyle,
     this.actions,
   });
 
@@ -28,6 +30,12 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
     return Obx(() {
       final bgColor = themeController.themeColor.value;
       final fgColor = themeController.foregroundColor;
+      final effectiveStyle = (titleStyle ??
+              GoogleFonts.lato(
+                fontSize: 18,
+                fontWeight: FontWeight.w700,
+              ))
+          .copyWith(color: fgColor);
 
       return AppBar(
         backgroundColor: bgColor,
@@ -38,11 +46,9 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
         scrolledUnderElevation: 0,
         title: Text(
           title,
-          style: GoogleFonts.lato(
-            fontSize: 18,
-            fontWeight: FontWeight.w700,
-            color: fgColor,
-          ),
+          maxLines: 1,
+          overflow: TextOverflow.ellipsis,
+          style: effectiveStyle,
         ),
         actions: actions,
         bottom: const PreferredSize(

@@ -6,17 +6,26 @@ import 'package:mini_store_application/core/constants/app_colors.dart';
 
 /// Global theme state controller managing the dynamic API color across the app.
 ///
-/// Falls back to [AppColors.white] whenever no color is provided by the API.
+/// Bar surfaces ([themeColor]) fall back to [AppColors.white], while brand
+/// accents ([primaryColor]) fall back to [AppColors.defaultPrimary].
 class ThemeController extends GetxService {
   static ThemeController get to => Get.isRegistered<ThemeController>()
       ? Get.find<ThemeController>()
       : Get.put<ThemeController>(ThemeController(), permanent: true);
 
-  /// Active background/theme color from API, defaulting to [AppColors.white].
+  /// Active bar background color from API, defaulting to [AppColors.white].
   final Rx<Color> themeColor = AppColors.white.obs;
 
-  /// Whether a custom API color (different from [AppColors.white]) is active.
+  /// Active primary accent color from API, defaulting to [AppColors.defaultPrimary].
+  final Rx<Color> primaryColor = AppColors.defaultPrimary.obs;
+
+  /// Whether a custom API color is active.
   bool get hasCustomThemeColor => themeColor.value != AppColors.white;
+
+  /// Soft tint derived from [primaryColor], or [AppColors.defaultPrimaryLight] by default.
+  Color get primaryLightColor => hasCustomThemeColor
+      ? primaryColor.value.withValues(alpha: 0.14)
+      : AppColors.defaultPrimaryLight;
 
   /// High-contrast foreground color for text and icons rendered over [themeColor].
   Color get foregroundColor {
@@ -26,22 +35,29 @@ class ThemeController extends GetxService {
     return isDark ? AppColors.white : AppColors.textDark;
   }
 
-  /// Updates [themeColor] from a hex color string, falling back to [AppColors.white].
+  /// Updates [themeColor] and [primaryColor] from a hex string, falling back to defaults.
   void setThemeColorFromHex(String? hexString) {
-    themeColor.value = parseHexColor(hexString);
+    final parsed = tryParseHexColor(hexString);
+    if (parsed == null) {
+      resetThemeColor();
+      return;
+    }
+    themeColor.value = parsed;
+    primaryColor.value = parsed;
   }
 
-  /// Resets [themeColor] back to the default [AppColors.white].
+  /// Resets [themeColor] to [AppColors.white] and [primaryColor] to [AppColors.defaultPrimary].
   void resetThemeColor() {
     themeColor.value = AppColors.white;
+    primaryColor.value = AppColors.defaultPrimary;
   }
 
   /// Parses `#RRGGBB`, `#AARRGGBB`, or `0xAARRGGBB` into a [Color].
-  /// Returns [AppColors.white] when null, empty, or invalid.
-  static Color parseHexColor(String? hexString) {
-    if (hexString == null) return AppColors.white;
+  /// Returns `null` when null, empty, or invalid.
+  static Color? tryParseHexColor(String? hexString) {
+    if (hexString == null) return null;
     var cleaned = hexString.trim();
-    if (cleaned.isEmpty) return AppColors.white;
+    if (cleaned.isEmpty) return null;
 
     if (cleaned.startsWith('#')) {
       cleaned = cleaned.substring(1);
@@ -52,10 +68,13 @@ class ThemeController extends GetxService {
     if (cleaned.length == 6) {
       cleaned = 'FF$cleaned';
     }
-    if (cleaned.length != 8) return AppColors.white;
+    if (cleaned.length != 8) return null;
 
     final value = int.tryParse(cleaned, radix: 16);
-    return value != null ? Color(value) : AppColors.white;
+    return value != null ? Color(value) : null;
   }
-}
 
+  /// Parses a hex string into a [Color], falling back to [AppColors.white].
+  static Color parseHexColor(String? hexString) =>
+      tryParseHexColor(hexString) ?? AppColors.white;
+}

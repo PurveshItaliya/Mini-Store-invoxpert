@@ -1,72 +1,29 @@
-import 'dart:convert';
-
-import 'package:flutter/foundation.dart';
 import 'package:get/get.dart';
-import 'package:mini_store_application/core/constants/api_endpoints.dart';
-import 'package:mini_store_application/core/network/api_service.dart';
-import 'package:mini_store_application/core/theme/theme_controller.dart';
-import 'package:mini_store_application/core/widgets/common_toast.dart';
+import 'package:mini_store_application/core/constants/app_strings.dart';
+import 'package:mini_store_application/core/services/store_service.dart';
+import 'package:mini_store_application/screens/selectCompany/model/company_model.dart';
 
 import 'model/item_model.dart';
 
 /// Controller for [HomeScreen].
+///
+/// Reads storefront items and company context preloaded during [SplashScreen].
 class HomeController extends GetxController {
-  final ApiService _apiService = Get.find<ApiService>();
-  final ThemeController _themeController = ThemeController.to;
+  final StoreService _storeService = StoreService.to;
 
-  final RxBool isLoading = false.obs;
-  final Rxn<ItemListModel> itemListModel = Rxn<ItemListModel>();
+  ItemListModel? get itemListModel => _storeService.itemListModel.value;
+  CompanyModel? get selectedCompany => _storeService.selectedCompany.value;
+  String get finYear => _storeService.finYear.value;
 
-  @override
-  void onInit() {
-    super.onInit();
-    fetchStoreItems();
-  }
+  /// Uppercase company name from the `CustidWiseItemList` API response,
+  /// falling back to the selected company or [AppStrings.appName].
+  String get companyName {
+    final apiName = itemListModel?.companyDetails.companyName.trim() ?? '';
+    if (apiName.isNotEmpty) return apiName.toUpperCase();
 
-  /// Fetches storefront items and updates global MiniStore theme settings.
-  Future<void> fetchStoreItems() async {
-    isLoading.value = true;
-    try {
-      final response = await _apiService.get<dynamic>(
-        ApiEndpoints.custidWiseItemList,
-        queryParameters: const {
-          'CustId': 'T7U457',
-          'CompanyUkeyID': 'Hw2-gkcEZf45-r81-1769671542176',
-          'Finyear': '2026-2027',
-        },
-        enableLogging: kDebugMode,
-      );
+    final selectedName = selectedCompany?.companyName.trim() ?? '';
+    if (selectedName.isNotEmpty) return selectedName.toUpperCase();
 
-      if (response.isSuccess && response.data != null) {
-        final rawData = response.data is String
-            ? jsonDecode(response.data as String)
-            : response.data;
-
-        if (rawData is Map<String, dynamic>) {
-          final model = ItemListModel.fromJson(rawData);
-          if (model.success) {
-            itemListModel.value = model;
-            _applyThemeSetting(model.miniStoreSetting);
-            return;
-          }
-        }
-      }
-
-      _themeController.resetThemeColor();
-      if (response.error != null) {
-        CommonToast.error(message: response.error!.message);
-      }
-    } catch (_) {
-      _themeController.resetThemeColor();
-    } finally {
-      isLoading.value = false;
-    }
-  }
-
-  void _applyThemeSetting(List<MiniStoreSetting> settings) {
-    final themeSetting = settings.firstWhereOrNull(
-      (s) => s.settingKey.trim().toLowerCase() == 'themesetting',
-    );
-    _themeController.setThemeColorFromHex(themeSetting?.settingValue);
+    return AppStrings.appName.toUpperCase();
   }
 }

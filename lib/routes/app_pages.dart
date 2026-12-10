@@ -4,6 +4,8 @@ import 'package:mini_store_application/screens/home/home_controller.dart';
 import 'package:mini_store_application/screens/main/main_controller.dart';
 import 'package:mini_store_application/screens/main/main_screen.dart';
 import 'package:mini_store_application/screens/my_profile/my_profile_controller.dart';
+import 'package:mini_store_application/screens/selectCompany/select_company.dart';
+import 'package:mini_store_application/screens/selectCompany/select_company_controller.dart';
 import 'package:mini_store_application/screens/splash/splash_controller.dart';
 import 'package:mini_store_application/screens/splash/splash_screen.dart';
 import 'package:mini_store_application/screens/view_card/view_card_controller.dart';
@@ -14,10 +16,17 @@ import 'app_routes.dart';
 class AppPages {
   AppPages._();
 
-  static const initial = AppRoutes.splash;
+  static const initial = AppRoutes.selectCompany;
 
   static final routes =
       <GetPage>[
+        GetPage(
+          name: AppRoutes.selectCompany,
+          page: () => const SelectCompanyScreen(),
+          binding: BindingsBuilder(() {
+            Get.put(SelectCompanyController());
+          }),
+        ),
         GetPage(
           name: AppRoutes.splash,
           page: () => const SplashScreen(),

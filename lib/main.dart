@@ -5,6 +5,7 @@ import 'package:flutter/material.dart';
 import 'package:flutter/services.dart';
 import 'package:get/get.dart';
 import 'package:mini_store_application/core/network/api_service.dart';
+import 'package:mini_store_application/core/services/store_service.dart';
 import 'package:mini_store_application/core/theme/theme_controller.dart';
 import 'app.dart';
 
@@ -18,6 +19,7 @@ Future<void> main() async {
   ]);
 
   Get.put<ThemeController>(ThemeController(), permanent: true);
+  Get.put<StoreService>(StoreService(), permanent: true);
   await Get.putAsync<ApiService>(
     () => ApiService().init(enableLogging: kDebugMode),
     permanent: true,
