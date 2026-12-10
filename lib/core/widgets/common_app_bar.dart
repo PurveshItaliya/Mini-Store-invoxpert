@@ -11,12 +11,14 @@ import 'package:mini_store_application/core/theme/theme_controller.dart';
 class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
   final String title;
   final TextStyle? titleStyle;
+  final Widget? titleWidget;
   final List<Widget>? actions;
 
   const CommonAppBar({
     super.key,
     required this.title,
     this.titleStyle,
+    this.titleWidget,
     this.actions,
   });
 
@@ -44,12 +46,13 @@ class CommonAppBar extends StatelessWidget implements PreferredSizeWidget {
         actionsIconTheme: IconThemeData(color: fgColor),
         elevation: 0,
         scrolledUnderElevation: 0,
-        title: Text(
-          title,
-          maxLines: 1,
-          overflow: TextOverflow.ellipsis,
-          style: effectiveStyle,
-        ),
+        title: titleWidget ??
+            Text(
+              title,
+              maxLines: 1,
+              overflow: TextOverflow.ellipsis,
+              style: effectiveStyle,
+            ),
         actions: actions,
         bottom: const PreferredSize(
           preferredSize: Size.fromHeight(1),

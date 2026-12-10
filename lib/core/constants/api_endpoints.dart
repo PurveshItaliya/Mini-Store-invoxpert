@@ -13,6 +13,25 @@ class ApiEndpoints {
   static const Duration receiveTimeout = Duration(seconds: 90);
   static const Duration sendTimeout = Duration(seconds: 45);
 
-  
+  // ── Media URL Builders ────────────────────────────────────
+  static String itemImageUrl({
+    required String custId,
+    required String companyUkeyId,
+    required String fileName,
+  }) =>
+      '$baseUrl$custId/$companyUkeyId/ItemMaster/${Uri.encodeComponent(fileName)}';
 
+  static String carouselImageUrl({
+    required String custId,
+    required String companyUkeyId,
+    required String fileName,
+  }) =>
+      '$baseUrl$custId/$companyUkeyId/MiniStoreSetting/${Uri.encodeComponent(fileName)}';
+
+  static String companyDocumentUrl({
+    required String custId,
+    required String companyUkeyId,
+    required String fileName,
+  }) =>
+      '$baseUrl$custId/$companyUkeyId/Company/${Uri.encodeComponent(fileName)}';
 }

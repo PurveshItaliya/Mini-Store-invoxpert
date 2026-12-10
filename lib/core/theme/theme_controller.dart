@@ -35,6 +35,14 @@ class ThemeController extends GetxService {
     return isDark ? AppColors.white : AppColors.textDark;
   }
 
+  /// High-contrast foreground color for text and icons rendered over [primaryColor].
+  Color get primaryForegroundColor {
+    final isDark =
+        ThemeData.estimateBrightnessForColor(primaryColor.value) ==
+        Brightness.dark;
+    return isDark ? AppColors.white : AppColors.textDark;
+  }
+
   /// Updates [themeColor] and [primaryColor] from a hex string, falling back to defaults.
   void setThemeColorFromHex(String? hexString) {
     final parsed = tryParseHexColor(hexString);
