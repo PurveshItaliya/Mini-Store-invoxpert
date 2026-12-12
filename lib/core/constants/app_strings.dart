@@ -16,6 +16,7 @@ class AppStrings {
 
   // ── Bottom Navigation Tabs ───────────────────────────────
   static const String navHome = 'Home';
+  static const String navCategory = 'Category';
   static const String navMyOrder = 'My Order';
   static const String navViewCard = 'View Card';
   static const String navMyProfile = 'My Profile';

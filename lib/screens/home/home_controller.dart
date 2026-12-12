@@ -29,7 +29,12 @@ class HomeController extends GetxController {
   final RxInt currentCarouselIndex = 0.obs;
   final RxString selectedCategory = 'All'.obs;
   final RxString searchQuery = ''.obs;
+  final RxInt gridColumnCount = 2.obs;
   final RxMap<String, int> cartQuantities = <String, int>{}.obs;
+
+  void toggleGridColumnCount() {
+    gridColumnCount.value = gridColumnCount.value == 2 ? 3 : 2;
+  }
 
   ItemListModel? get itemListModel => _storeService.itemListModel.value;
   CompanyModel? get selectedCompany => _storeService.selectedCompany.value;
@@ -137,6 +142,7 @@ class HomeController extends GetxController {
   bool get showCompanyName => _settingEnabled('CompanyNameSetting');
   bool get showPrice => _settingEnabled('PriceSetting');
   bool get showCategory => _settingEnabled('CategorySetting');
+  bool get hasCategories => showCategory && categories.length > 1;
   bool get showImages => _settingEnabled('ImageUpload');
 
   /// Uppercase company name from API `CompanyDetails.CompanyName`.
@@ -169,6 +175,7 @@ class HomeController extends GetxController {
 
   /// Carousel banner image URLs from API `Carousel`.
   List<String> get carouselImageUrls {
+    if (!showImages) return const [];
     final list = itemListModel?.carousel ?? const [];
     return list
         .where(_isImageDocument)
@@ -204,17 +211,11 @@ class HomeController extends GetxController {
     return [MapEntry('All', items.length), ...sortedGroups];
   }
 
-  /// Active products filtered by selected category and search query.
+  /// Active products filtered by search query (shows all products on Home).
   List<ItemDetail> get filteredItems {
-    final category = selectedCategory.value;
     final query = searchQuery.value.trim().toLowerCase();
 
     return activeItems.where((item) {
-      if (category != 'All') {
-        final group = item.itemGroupName?.trim() ?? '';
-        if (group.toLowerCase() != category.toLowerCase()) return false;
-      }
-
       if (query.isNotEmpty) {
         final nameMatch = item.itemName.toLowerCase().contains(query);
         final groupMatch =
@@ -230,14 +231,23 @@ class HomeController extends GetxController {
 
   /// Resolves the primary image URL for [item], skipping video documents.
   String? itemImageUrl(ItemDetail item) {
-    if (!showImages) return null;
-    final imageDoc = item.document.firstWhereOrNull(_isImageDocument);
-    if (imageDoc == null) return null;
-    return ApiEndpoints.itemImageUrl(
-      custId: _effectiveCustId,
-      companyUkeyId: _effectiveCompanyUkeyId,
-      fileName: imageDoc.fileName.trim(),
-    );
+    final urls = itemImageUrls(item);
+    return urls.isNotEmpty ? urls.first : null;
+  }
+
+  /// Resolves all image URLs for [item], skipping video documents.
+  List<String> itemImageUrls(ItemDetail item) {
+    if (!showImages) return const [];
+    return item.document
+        .where(_isImageDocument)
+        .map(
+          (doc) => ApiEndpoints.itemImageUrl(
+            custId: _effectiveCustId,
+            companyUkeyId: _effectiveCompanyUkeyId,
+            fileName: doc.fileName.trim(),
+          ),
+        )
+        .toList();
   }
 
   bool _isImageDocument(Carousel doc) {
@@ -273,6 +283,27 @@ class HomeController extends GetxController {
 
   int quantityFor(ItemDetail item) => cartQuantities[item.itemUkeyId] ?? 0;
 
+  /// Active cart items paired with their quantities.
+  List<MapEntry<ItemDetail, int>> get cartItems {
+    if (cartQuantities.isEmpty) return const [];
+    final itemById = {for (final item in activeItems) item.itemUkeyId: item};
+    final result = <MapEntry<ItemDetail, int>>[];
+    for (final entry in cartQuantities.entries) {
+      if (entry.value <= 0) continue;
+      final item = itemById[entry.key];
+      if (item != null) {
+        result.add(MapEntry(item, entry.value));
+      }
+    }
+    return result;
+  }
+
+  /// Total cart amount based on `saleRateExcl * quantity`.
+  int get totalCartAmount => cartItems.fold<int>(
+        0,
+        (sum, entry) => sum + (entry.key.saleRateExcl * entry.value),
+      );
+
   void incrementItem(ItemDetail item) {
     if (item.balQty <= 0) return;
     final current = quantityFor(item);
@@ -291,9 +322,21 @@ class HomeController extends GetxController {
     _syncCartBadge();
   }
 
+  void removeItemFromCart(ItemDetail item) {
+    cartQuantities.remove(item.itemUkeyId);
+    _syncCartBadge();
+  }
+
+  void clearCart() {
+    cartQuantities.clear();
+    _syncCartBadge();
+  }
+
   void _syncCartBadge() {
     if (!Get.isRegistered<MainController>()) return;
     final total = cartQuantities.values.fold<int>(0, (sum, q) => sum + q);
-    Get.find<MainController>().cardItemCount.value = total;
+    final mainController = Get.find<MainController>();
+    mainController.cardItemCount.value = total;
+    mainController.cardTotalAmount.value = totalCartAmount;
   }
 }

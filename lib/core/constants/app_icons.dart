@@ -17,6 +17,8 @@ class AppIcons {
   // ── Bottom Navigation Bar ─────────────────────────────
   static const IconData homeActive = Icons.home_rounded;
   static const IconData homeInactive = Icons.home_outlined;
+  static const IconData categoryActive = Icons.grid_view_rounded;
+  static const IconData categoryInactive = Icons.grid_view_outlined;
   static const IconData orderActive = Icons.receipt_long_rounded;
   static const IconData orderInactive = Icons.receipt_long_outlined;
   static const IconData cartActive = Icons.shopping_cart_rounded;
@@ -26,7 +28,6 @@ class AppIcons {
 
   // ── Common UI ─────────────────────────────────────────
   static const IconData search = Icons.search_rounded;
-  static const IconData notifications = Icons.notifications_none_rounded;
   static const IconData chevronRight = Icons.chevron_right_rounded;
   static const IconData store = Icons.storefront_rounded;
   static const IconData addShoppingCart = Icons.add_shopping_cart_rounded;

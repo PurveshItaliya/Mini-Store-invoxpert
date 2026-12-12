@@ -7,6 +7,22 @@ class ApiEndpoints {
 
   // ── Endpoints ─────────────────────────────────────────────
   static const String custidWiseItemList = 'api/item/CustidWiseItemList';
+  static const String getStateListPublic = 'api/other/getStateListPublic';
+  static const String getCityListPublic = 'api/other/getCityListPublic';
+  static const String registerAccount = 'api/ledger/registerAccount';
+  static const String loginByAccount = 'api/auth/loginByAccount';
+  static const String transactionRegisterList =
+      'api/transaction/TransactionRegisterList';
+  static const String accountListById = 'api/ledger/accountListById';
+  static const String addUpdateTransaction =
+      'api/transaction/addUpdateTransaction';
+
+  static String voucherNoAddOn({
+    required String companyUkeyId,
+    required String branchUkeyId,
+    required String finYear,
+  }) =>
+      'api/transaction/VoucherNoAddOn/SalesOrder/$companyUkeyId/$branchUkeyId/1/$finYear';
 
   // ── Timeouts ──────────────────────────────────────────────
   static const Duration connectTimeout = Duration(seconds: 45);

@@ -10,6 +10,8 @@ import 'package:mini_store_application/core/theme/theme_controller.dart';
 import 'package:mini_store_application/core/widgets/common_app_bar.dart';
 
 import 'home_controller.dart';
+import 'product_detail_screen.dart';
+import 'widgets/appbar_cart_button.dart';
 import 'widgets/home_carousel.dart';
 import 'widgets/product_card.dart';
 
@@ -21,11 +23,6 @@ class HomeScreen extends GetView<HomeController> {
   @override
   Widget build(BuildContext context) {
     final screenWidth = MediaQuery.sizeOf(context).width;
-    final crossAxisCount = screenWidth > 900
-        ? 4
-        : screenWidth > 600
-        ? 3
-        : 2;
 
     return Scaffold(
       backgroundColor: AppColors.scaffoldBg,
@@ -41,14 +38,19 @@ class HomeScreen extends GetView<HomeController> {
             titleWidget: Row(
               children: [
                 if (logoUrl != null) ...[
-                  ClipRRect(
-                    borderRadius: BorderRadius.circular(8),
-                    child: Image.network(
-                      logoUrl,
-                      width: 30,
-                      height: 30,
-                      fit: BoxFit.cover,
-                      errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                  ConstrainedBox(
+                    constraints: BoxConstraints(
+                      maxHeight: 32,
+                      maxWidth: showName ? 96 : 160,
+                    ),
+                    child: ClipRRect(
+                      borderRadius: BorderRadius.circular(6),
+                      child: Image.network(
+                        logoUrl,
+                        height: 32,
+                        fit: BoxFit.contain,
+                        errorBuilder: (_, _, _) => const SizedBox.shrink(),
+                      ),
                     ),
                   ),
                   const SizedBox(width: 10),
@@ -70,23 +72,19 @@ class HomeScreen extends GetView<HomeController> {
               ],
             ),
             actions: [
-              IconButton(
-                onPressed: () {},
-                icon: const Icon(AppIcons.notifications),
-              ),
+              if (controller.hasCategories) const AppBarCartButton(),
             ],
           );
         }),
       ),
       body: Obx(() {
         final carouselUrls = controller.carouselImageUrls;
-        final categories = controller.categories;
         final items = controller.filteredItems;
-        final showCategory = controller.showCategory;
         final showPrice = controller.showPrice;
-        final activeCategory = controller.selectedCategory.value;
         final query = controller.searchQuery.value;
-        final primaryFg = ThemeController.to.primaryForegroundColor;
+        final gridColumns = controller.gridColumnCount.value;
+        final crossAxisCount = screenWidth > 900 ? 4 : gridColumns;
+        final isCompactGrid = crossAxisCount >= 3;
 
         return RefreshIndicator(
           color: AppColors.primary,
@@ -110,147 +108,123 @@ class HomeScreen extends GetView<HomeController> {
                     ),
                   ),
 
-                // ── Category Filter Chips ───────────────────────
-                if (showCategory && categories.isNotEmpty)
-                  SliverToBoxAdapter(
-                    child: SizedBox(
-                      height: 52,
-                      child: ListView.separated(
-                        padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
-                        scrollDirection: Axis.horizontal,
-                        itemCount: categories.length,
-                        separatorBuilder: (_, _) => const SizedBox(width: 8),
-                        itemBuilder: (context, index) {
-                          final entry = categories[index];
-                          final isSelected =
-                              entry.key.toLowerCase() ==
-                              activeCategory.toLowerCase();
-
-                          return GestureDetector(
-                            onTap: () => controller.selectCategory(entry.key),
-                            child: AnimatedContainer(
-                              duration: const Duration(milliseconds: 180),
-                              padding: const EdgeInsets.symmetric(
-                                horizontal: 12,
-                                vertical: 7,
-                              ),
-                              decoration: BoxDecoration(
-                                color: isSelected
-                                    ? AppColors.primary
-                                    : AppColors.white,
-                                borderRadius: BorderRadius.circular(20),
-                                border: Border.all(
-                                  color: isSelected
-                                      ? AppColors.primary
-                                      : AppColors.borderLight,
-                                ),
-                              ),
-                              child: Row(
-                                mainAxisSize: MainAxisSize.min,
-                                children: [
-                                  Text(
-                                    entry.key,
-                                    style: GoogleFonts.lato(
-                                      fontSize: 12.5,
-                                      fontWeight: isSelected
-                                          ? FontWeight.w700
-                                          : FontWeight.w600,
-                                      color: isSelected
-                                          ? primaryFg
-                                          : AppColors.textDark,
-                                    ),
-                                  ),
-                                  const SizedBox(width: 6),
-                                  Container(
-                                    padding: const EdgeInsets.symmetric(
-                                      horizontal: 6,
-                                      vertical: 1,
-                                    ),
-                                    decoration: BoxDecoration(
-                                      color: isSelected
-                                          ? primaryFg.withValues(alpha: 0.18)
-                                          : AppColors.scaffoldBg,
-                                      borderRadius: BorderRadius.circular(10),
-                                    ),
-                                    child: Text(
-                                      '${entry.value}',
-                                      style: GoogleFonts.lato(
-                                        fontSize: 11,
-                                        fontWeight: FontWeight.w700,
-                                        color: isSelected
-                                            ? primaryFg
-                                            : AppColors.textMuted,
-                                      ),
-                                    ),
-                                  ),
-                                ],
-                              ),
-                            ),
-                          );
-                        },
-                      ),
-                    ),
-                  ),
-
-                // ── Search Products Bar ─────────────────────────
+                // ── Search Products Bar + View Toggle ───────────
                 SliverToBoxAdapter(
                   child: Padding(
-                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
-                    child: TextField(
-                      controller: controller.searchController,
-                      onChanged: controller.onSearchChanged,
-                      style: GoogleFonts.lato(
-                        fontSize: 14,
-                        color: AppColors.textDark,
-                      ),
-                      decoration: InputDecoration(
-                        hintText: 'Search products by name, category...',
-                        hintStyle: GoogleFonts.lato(
-                          fontSize: 13.5,
-                          color: AppColors.textMuted,
-                        ),
-                        prefixIcon: const Icon(
-                          AppIcons.search,
-                          size: 20,
-                          color: AppColors.textMuted,
-                        ),
-                        suffixIcon: query.isNotEmpty
-                            ? IconButton(
-                                onPressed: controller.clearSearch,
-                                icon: const Icon(
-                                  AppIcons.close,
+                    padding: const EdgeInsets.fromLTRB(16, 8, 16, 8),
+                    child: Row(
+                      children: [
+                        Expanded(
+                          child: Container(
+                            height: 40,
+                            decoration: BoxDecoration(
+                              color: AppColors.white,
+                              borderRadius: BorderRadius.circular(20),
+                              border: Border.all(
+                                color: AppColors.borderLight.withValues(
+                                  alpha: 0.85,
+                                ),
+                              ),
+                              boxShadow: [
+                                BoxShadow(
+                                  color: AppColors.textDark.withValues(
+                                    alpha: 0.07,
+                                  ),
+                                  blurRadius: 10,
+                                  offset: const Offset(0, 3),
+                                ),
+                              ],
+                            ),
+                            child: TextField(
+                              controller: controller.searchController,
+                              onChanged: controller.onSearchChanged,
+                              textAlignVertical: TextAlignVertical.center,
+                              style: GoogleFonts.lato(
+                                fontSize: 13,
+                                color: AppColors.textDark,
+                              ),
+                              decoration: InputDecoration(
+                                hintText:
+                                    'Search products by name, category...',
+                                hintStyle: GoogleFonts.lato(
+                                  fontSize: 12.5,
+                                  color: AppColors.textMuted,
+                                ),
+                                prefixIcon: const Icon(
+                                  AppIcons.search,
                                   size: 18,
                                   color: AppColors.textMuted,
                                 ),
-                              )
-                            : null,
-                        filled: true,
-                        fillColor: AppColors.white,
-                        isDense: true,
-                        contentPadding: const EdgeInsets.symmetric(
-                          horizontal: 14,
-                          vertical: 11,
-                        ),
-                        border: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.borderLight,
+                                prefixIconConstraints: const BoxConstraints(
+                                  minWidth: 38,
+                                  minHeight: 40,
+                                ),
+                                suffixIcon: query.isNotEmpty
+                                    ? IconButton(
+                                        padding: EdgeInsets.zero,
+                                        onPressed: controller.clearSearch,
+                                        icon: const Icon(
+                                          AppIcons.close,
+                                          size: 16,
+                                          color: AppColors.textMuted,
+                                        ),
+                                      )
+                                    : null,
+                                suffixIconConstraints: const BoxConstraints(
+                                  minWidth: 36,
+                                  minHeight: 40,
+                                ),
+                                isDense: true,
+                                contentPadding: const EdgeInsets.symmetric(
+                                  horizontal: 12,
+                                ),
+                                border: InputBorder.none,
+                                enabledBorder: InputBorder.none,
+                                focusedBorder: InputBorder.none,
+                              ),
+                            ),
                           ),
                         ),
-                        enabledBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: const BorderSide(
-                            color: AppColors.borderLight,
+                        const SizedBox(width: 8),
+                        Tooltip(
+                          message: gridColumns == 2
+                              ? 'Switch to 3-column view'
+                              : 'Switch to 2-column view',
+                          child: InkWell(
+                            onTap: controller.toggleGridColumnCount,
+                            borderRadius: BorderRadius.circular(14),
+                            child: Container(
+                              height: 40,
+                              width: 40,
+                              decoration: BoxDecoration(
+                                color: AppColors.white,
+                                borderRadius: BorderRadius.circular(14),
+                                border: Border.all(
+                                  color: AppColors.borderLight.withValues(
+                                    alpha: 0.85,
+                                  ),
+                                ),
+                                boxShadow: [
+                                  BoxShadow(
+                                    color: AppColors.textDark.withValues(
+                                      alpha: 0.07,
+                                    ),
+                                    blurRadius: 10,
+                                    offset: const Offset(0, 3),
+                                  ),
+                                ],
+                              ),
+                              child: Icon(
+                                gridColumns == 3
+                                    ? Icons.grid_view_rounded
+                                    : Icons.view_module_rounded,
+                                size: 19,
+                                color: AppColors.primary,
+                              ),
+                            ),
                           ),
                         ),
-                        focusedBorder: OutlineInputBorder(
-                          borderRadius: BorderRadius.circular(12),
-                          borderSide: BorderSide(
-                            color: AppColors.primary,
-                            width: 1.4,
-                          ),
-                        ),
-                      ),
+                      ],
                     ),
                   ),
                 ),
@@ -295,24 +269,37 @@ class HomeScreen extends GetView<HomeController> {
                   )
                 else
                   SliverPadding(
-                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 110),
+                    padding: const EdgeInsets.fromLTRB(16, 0, 16, 100),
                     sliver: SliverGrid(
                       gridDelegate: SliverGridDelegateWithFixedCrossAxisCount(
                         crossAxisCount: crossAxisCount,
-                        crossAxisSpacing: 12,
-                        mainAxisSpacing: 12,
-                        mainAxisExtent: showPrice ? 268 : 238,
+                        crossAxisSpacing: isCompactGrid ? 8 : 10,
+                        mainAxisSpacing: isCompactGrid ? 8 : 10,
+                        mainAxisExtent: isCompactGrid
+                            ? (showPrice ? 202 : 166)
+                            : (showPrice ? 238 : 202),
                       ),
                       delegate: SliverChildBuilderDelegate(
                         (context, index) {
                           final item = items[index];
-                          return ProductCard(
-                            item: item,
-                            imageUrl: controller.itemImageUrl(item),
-                            showPrice: showPrice,
-                            quantity: controller.quantityFor(item),
-                            onAdd: () => controller.incrementItem(item),
-                            onRemove: () => controller.decrementItem(item),
+                          final imageUrls = controller.itemImageUrls(item);
+                          return Obx(
+                            () => ProductCard(
+                              item: item,
+                              imageUrls: imageUrls,
+                              showPrice: showPrice,
+                              isCompact: isCompactGrid,
+                              quantity: controller.quantityFor(item),
+                              onAdd: () => controller.incrementItem(item),
+                              onRemove: () => controller.decrementItem(item),
+                              onTap: () => Get.to(
+                                () => ProductDetailScreen(
+                                  item: item,
+                                  imageUrls: imageUrls,
+                                  showPrice: showPrice,
+                                ),
+                              ),
+                            ),
                           );
                         },
                         childCount: items.length,

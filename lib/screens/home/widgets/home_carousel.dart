@@ -22,10 +22,10 @@ class HomeCarousel extends StatelessWidget {
     if (imageUrls.isEmpty) return const SizedBox.shrink();
 
     final isTablet = MediaQuery.sizeOf(context).width > 600;
-    final bannerHeight = isTablet ? 220.0 : 168.0;
+    final bannerHeight = isTablet ? 184.0 : 136.0;
 
     return Padding(
-      padding: const EdgeInsets.fromLTRB(16, 12, 16, 4),
+      padding: const EdgeInsets.fromLTRB(16, 10, 16, 4),
       child: Stack(
         alignment: Alignment.bottomCenter,
         children: [
